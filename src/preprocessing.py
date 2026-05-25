@@ -22,7 +22,12 @@ def load_and_preprocess(events_path, brand_path, user_path, is_train=True, te_en
     df = events.merge(brand_meta, left_on='BRAND_ID', right_on='BRAND_ID', how='left', suffixes=('', '_adv'))
     df = df.merge(brand_meta, left_on='PUBLISHER_UUID', right_on='PUBLISHER_UUID', how='left', suffixes=('', '_pub'))
     df = df.merge(user_meta, on='IDENTITY_UUID', how='left')
-    
+
+    # Label hygiene: CONVERTED is only meaningful when CLICKED == 1.
+    # A handful of training rows have CONVERTED=1 with CLICKED=0; zero them out.
+    if 'CLICKED' in df.columns and 'CONVERTED' in df.columns:
+        df['CONVERTED'] = df['CONVERTED'].fillna(0).astype(int) * df['CLICKED'].fillna(0).astype(int)
+
     # Time Features
     df['SESSION_START_AT_UTC'] = pd.to_datetime(df['SESSION_START_AT_UTC'], format='ISO8601')
     df['hour'] = df['SESSION_START_AT_UTC'].dt.hour

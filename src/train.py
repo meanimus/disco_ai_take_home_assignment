@@ -86,12 +86,12 @@ if __name__ == "__main__":
     # Feature Columns
     num_features = cfg['features']['num_features']
     cat_features = cfg['features']['cat_features']
-    te_features = [col for col in df.columns if col.endswith('_te_ctr')]
+    te_features = [col for col in df.columns if col.endswith('_te_ctr') and not col.startswith('user_')]
     feature_cols = [col for col in num_features + te_features + cat_features if col in df.columns]
     
     # Time split
     df = df.sort_values('SESSION_START_AT_UTC').reset_index(drop=True)
-    split_idx = int(len(df) * 0.82)
+    split_idx = int(len(df) * 0.80)
     
     X_train = df.iloc[:split_idx][feature_cols]
     y_train = df.iloc[:split_idx]['CLICKED']
@@ -99,7 +99,7 @@ if __name__ == "__main__":
     y_val = df.iloc[split_idx:]['CLICKED']
     
     # Train CTR
-    model_ctr, calibrator_ctr = train_model(X_train, y_train, X_val, y_val, cat_features, "CTR", n_trials=30)
+    model_ctr, calibrator_ctr = train_model(X_train, y_train, X_val, y_val, cat_features, "CTR", n_trials=25)
     
     # Add pred_ctr for CVR
     df['pred_ctr'] = calibrator_ctr.transform(model_ctr.predict(df[feature_cols]))
@@ -107,13 +107,13 @@ if __name__ == "__main__":
     
     # Train CVR
     df_clicked = df[df['CLICKED'] == 1].copy().sort_values('SESSION_START_AT_UTC').reset_index(drop=True)
-    split_idx_cvr = int(len(df_clicked) * 0.82)
+    split_idx_cvr = int(len(df_clicked) * 0.80)
     X_train_cvr = df_clicked.iloc[:split_idx_cvr][feature_cols_cvr]
     y_train_cvr = df_clicked.iloc[:split_idx_cvr]['CONVERTED']
     X_val_cvr = df_clicked.iloc[split_idx_cvr:][feature_cols_cvr]
     y_val_cvr = df_clicked.iloc[split_idx_cvr:]['CONVERTED']
     
-    model_cvr, calibrator_cvr = train_model(X_train_cvr, y_train_cvr, X_val_cvr, y_val_cvr, cat_features, "CVR", n_trials=25)
+    model_cvr, calibrator_cvr = train_model(X_train_cvr, y_train_cvr, X_val_cvr, y_val_cvr, cat_features, "CVR", n_trials=20)
     
     # Save
     with open(paths['model_ctr'], 'wb') as f:

@@ -25,7 +25,7 @@ def predict_holdout(events_path, brand_path, user_path, output_path="predictions
     # Feature columns
     num_features = cfg['features']['num_features']
     cat_features = cfg['features']['cat_features']
-    te_features = [col for col in df.columns if col.endswith('_te_ctr')]
+    te_features = [col for col in df.columns if col.endswith('_te_ctr') and not col.startswith('user_')]
     feature_cols = [col for col in num_features + te_features + cat_features if col in df.columns]
     
     # CTR Prediction

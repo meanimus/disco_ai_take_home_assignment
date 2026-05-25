@@ -79,7 +79,7 @@ For detailed analysis refer to `/notebooks/eda/eda_data_&_features.ipynb`
 
 All features are computed in a **strictly time-aware** manner to prevent leakage: features for a given impression only use data from impressions that occurred before it chronologically.
 
-### Feature Categories (~55 features in final model)
+### Feature Categories (~64 features in final model)
 
 | Category | Features |
 |----------|----------|
@@ -109,7 +109,7 @@ The calibrated CTR score is passed as an input feature to the CVR model.
 
 **LightGBM** was selected for:
 - Native categorical feature support (avoids label encoding overhead).
-- Speed and scalability on 471k impressions with 55+ features.
+- Speed and scalability on 471k impressions with 64 features.
 - Built-in `scale_pos_weight` for class imbalance.
 - Strong regularization via L1/L2 and feature/bagging fractions.
 
@@ -134,7 +134,7 @@ Each iteration added a key capability on top of the previous one.
 
 | Iteration | Key Change | CTR ROC-AUC | CTR PR-AUC | CTR Lift@10% | CVR ROC-AUC | CVR PR-AUC |
 |-----------|-----------|------------|-----------|-------------|------------|-----------|
-| **V1 — Baseline** | Basic LightGBM, ~38 features, no calibration | 0.6967 | 0.0569 | 2.49× | 0.6518 | 0.0619 |
+| **V1 — Baseline** | Basic LightGBM, 31 features, no calibration | 0.6967 | 0.0569 | 2.49× | 0.6518 | 0.0619 |
 | **Final** | + Target encoding, text embeddings, Optuna tuning, user personalization, calibration, 64 features | **0.7314** | **0.0653** | **2.82×** | **0.7157** | **0.0759** |
 
 ### Final Model Metrics
@@ -259,7 +259,7 @@ uv run python src/predict_holdout.py
 
 **Output of `predict_holdout.py`:** `predictions_holdout.csv` with columns `pred_click` and `pred_convert`.
 
-**Note:** `preprocessing.py` is shared by both scripts. It accepts an `is_train` flag — when `False` (inference mode), target encoding falls back to the global training mean since fitted encoders are not serialized in the current implementation.
+**Note:** `preprocessing.py` is shared by both scripts. It accepts an `is_train` flag — in train mode it fits the time-aware target encoders and serializes them to `te_encoders.pkl`; in inference mode (`False`) it reloads those fitted encoders to transform the holdout. If the encoder file is missing, target encoding falls back to the global training mean.
 
 ---
 

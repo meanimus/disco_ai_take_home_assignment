@@ -26,15 +26,16 @@ Key findings from exploratory analysis:
 
 ## 2. Feature Engineering
 
-Approximately 38 features were used across five categories:
+31 features were used across six categories:
 
 | Category | Features |
 |----------|----------|
-| **Contextual / Session** | Page type, widget type, brand display placement, operating system class, full-screen flag |
-| **User** | Log-scaled LTV and AOV, number of purchases, LTV per purchase, discount shopper flag, subscription flag, user metadata presence flag |
+| **Contextual / Session** | Page type, widget type, widget version, brand display placement, operating system class, full-screen flag |
+| **User** | Log-scaled LTV and AOV, number of purchases, LTV per purchase, discount shopper flag, subscription flag, refund flag, user metadata presence flag |
 | **Brand & Publisher** | Category match, same-brand indicator, brand and publisher exposure frequency, brand popularity score |
 | **Temporal** | Hour of day (cyclic sine/cosine encoding), day of week, weekend flag |
 | **Interaction** | Thank You × category match, widget × page type, placement × widget, page × placement |
+| **Text / Other** | Advertiser description length, number of taxonomy tags |
 
 ---
 

@@ -89,11 +89,11 @@ LightGBM was selected for:
 
 ### Train / Validation Split
 
-An 82% / 18% time-based split on session start time was used. This mirrors production conditions — the model must generalize to future events, so no future data is used to train or validate on past impressions.
+An 80% / 20% time-based split on session start time was used. This mirrors production conditions — the model must generalize to future events, so no future data is used to train or validate on past impressions.
 
 ### Hyperparameter Tuning
 
-Optuna was used for automated hyperparameter search (25–30 trials), optimizing for ROC-AUC with early stopping and L1/L2 regularization.
+Optuna was used for automated hyperparameter search (25 trials for CTR, 20 for CVR), optimizing for ROC-AUC with early stopping and L1/L2 regularization.
 
 ### Probability Calibration
 
