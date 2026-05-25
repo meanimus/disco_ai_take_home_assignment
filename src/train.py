@@ -1,4 +1,7 @@
 # train.py
+import sys
+import os
+sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'utils'))
 import pandas as pd
 import pickle
 import lightgbm as lgb
@@ -6,6 +9,7 @@ import optuna
 from sklearn.metrics import roc_auc_score, average_precision_score, log_loss, brier_score_loss
 from sklearn.calibration import IsotonicRegression
 from preprocessing import load_and_preprocess
+from utils import load_config
 
 def train_model(X_train, y_train, X_val, y_val, cat_features, model_name="CTR", n_trials=30):
     print(f"\n=== Training {model_name} ===")
@@ -69,32 +73,20 @@ def train_model(X_train, y_train, X_val, y_val, cat_features, model_name="CTR", 
 
 
 if __name__ == "__main__":
+    cfg = load_config()
+    paths = cfg['paths']
     df = load_and_preprocess(
-        "/home/workdir/attachments/events_train.csv",
-        "/home/workdir/attachments/brand_metadata.csv",
-        "/home/workdir/attachments/user_metadata.csv",
-        is_train=True
+        paths['events_train'],
+        paths['brand_metadata'],
+        paths['user_metadata'],
+        is_train=True,
+        te_encoders_path=paths['te_encoders']
     )
-    
+
     # Feature Columns
-    num_features = ['hour', 'dayofweek', 'is_weekend', 'hour_sin', 'hour_cos', 'dow_sin', 'dow_cos',
-                    'cat_match', 'cat_mismatch', 'same_brand', 'subcat_overlap',
-                    'desc_len_adv', 'desc_len_pub', 'desc_cosine_sim', 'desc_sim_high',
-                    'LTV', 'AOV', 'NUM_PURCHASES', 'has_user_meta', 'log_LTV', 'log_AOV',
-                    'LTV_per_purchase', 'purchase_intensity', 'num_taxonomy_tags',
-                    'brand_pop', 'pub_pop', 'log_brand_pop', 'log_pub_pop',
-                    'thankyou', 'thankyou_catmatch', 'thankyou_fullscreen', 'thankyou_same_brand',
-                    'user_brand_te_ctr', 'log_user_brand_freq', 'user_brand_past_clicks', 'user_brand_past_impressions',
-                    'user_pub_te_ctr', 'log_user_pub_freq', 'user_pub_past_clicks', 'user_pub_past_impressions',
-                    'user_cat_ctr', 'user_cat_count', 'user_brand_vs_cat', 'user_pub_vs_cat',
-                    'brand_pop_relative_to_user', 'pub_pop_relative_to_user']
-    
+    num_features = cfg['features']['num_features']
+    cat_features = cfg['features']['cat_features']
     te_features = [col for col in df.columns if col.endswith('_te_ctr')]
-    cat_features = ['PAGE_TYPE', 'WIDGET_TYPE', 'OS_CLASS', 'BRAND_DISPLAY_PLACEMENT',
-                    'PRIMARY_CATEGORY', 'PRIMARY_CATEGORY_pub', 'shipping_method',
-                    'widget_page', 'placement_widget', 'brand_pub_pair', 'cat_pair',
-                    'LTV_bin', 'AOV_bin', 'NUM_PURCHASES_bin']
-    
     feature_cols = [col for col in num_features + te_features + cat_features if col in df.columns]
     
     # Time split
@@ -124,9 +116,9 @@ if __name__ == "__main__":
     model_cvr, calibrator_cvr = train_model(X_train_cvr, y_train_cvr, X_val_cvr, y_val_cvr, cat_features, "CVR", n_trials=25)
     
     # Save
-    with open('model_ctr.pkl', 'wb') as f:
+    with open(paths['model_ctr'], 'wb') as f:
         pickle.dump((model_ctr, calibrator_ctr), f)
-    with open('model_cvr.pkl', 'wb') as f:
+    with open(paths['model_cvr'], 'wb') as f:
         pickle.dump((model_cvr, calibrator_cvr), f)
     
     print("\n🎉 Training completed successfully!")

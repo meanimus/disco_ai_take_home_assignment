@@ -1,11 +1,13 @@
 # preprocessing.py
+import os
+import pickle
 import pandas as pd
 import numpy as np
 import json
 from sentence_transformers import SentenceTransformer
 from category_encoders import TargetEncoder
 
-def load_and_preprocess(events_path, brand_path, user_path, is_train=True):
+def load_and_preprocess(events_path, brand_path, user_path, is_train=True, te_encoders_path=None):
     """
     Unified preprocessing function for train and inference.
     Strictly time-aware to prevent leakage.
@@ -149,20 +151,31 @@ def load_and_preprocess(events_path, brand_path, user_path, is_train=True):
     df['brand_pop_relative_to_user'] = df['log_brand_pop'] / (df['log_user_brand_freq'] + 1)
     df['pub_pop_relative_to_user'] = df['log_pub_pop'] / (df['log_user_pub_freq'] + 1)
     
-    # Time-aware Target Encoding (training only)
+    # Target Encoding
+    te_cols = ['BRAND_ID', 'PUBLISHER_UUID', 'brand_pub_pair', 'BRAND_NAME']
     if is_train:
         print("🎯 Time-aware Target Encoding...")
-        te_cols = ['BRAND_ID', 'PUBLISHER_UUID', 'brand_pub_pair', 'BRAND_NAME']
+        te_encoders = {}
         for col in te_cols:
             df[f'{col}_te_ctr'] = global_ctr
             te = TargetEncoder(cols=[col], smoothing=20, min_samples_leaf=10)
             for i in range(len(df)//20, len(df), len(df)//40):
                 te.fit(df.iloc[:i][[col]], df.iloc[:i]['CLICKED'])
                 df.iloc[i:, df.columns.get_loc(f'{col}_te_ctr')] = te.transform(df.iloc[i:][[col]])[col].values
+            te.fit(df[[col]], df['CLICKED'])
+            te_encoders[col] = te
+        if te_encoders_path:
+            with open(te_encoders_path, 'wb') as f:
+                pickle.dump(te_encoders, f)
     else:
-        # For holdout - use global mean (in production you would load fitted encoders)
-        for col in ['BRAND_ID', 'PUBLISHER_UUID', 'brand_pub_pair', 'BRAND_NAME']:
-            df[f'{col}_te_ctr'] = global_ctr
+        if te_encoders_path and os.path.exists(te_encoders_path):
+            with open(te_encoders_path, 'rb') as f:
+                te_encoders = pickle.load(f)
+            for col in te_cols:
+                df[f'{col}_te_ctr'] = te_encoders[col].transform(df[[col]])[col].values
+        else:
+            for col in te_cols:
+                df[f'{col}_te_ctr'] = global_ctr
     
     # Categorical Features
     cat_cols = ['PAGE_TYPE', 'WIDGET_TYPE', 'OS_CLASS', 'BRAND_DISPLAY_PLACEMENT',

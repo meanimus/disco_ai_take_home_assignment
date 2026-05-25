@@ -107,23 +107,23 @@ Isotonic Regression calibration is applied post-training to ensure predicted pro
 
 | Metric | Value |
 |--------|-------|
-| ROC-AUC | 0.7385 |
-| PR-AUC | 0.0744 |
-| Log Loss | 0.1125 |
-| Brier Score | 0.0252 |
-| Lift @ Top 10% | **3.04×** |
+| ROC-AUC | 0.7314 |
+| PR-AUC | 0.0653 |
+| Log Loss | 0.1135 |
+| Brier Score | 0.0254 |
+| Lift @ Top 10% | **2.82×** |
 
 ### CVR Model
 
 | Metric | Value |
 |--------|-------|
-| ROC-AUC | 0.7025 |
-| PR-AUC | 0.0781 |
-| Log Loss | 0.1529 |
-| Brier Score | 0.0362 |
-| Lift @ Top 10% | **2.54×** |
+| ROC-AUC | 0.7157 |
+| PR-AUC | 0.0759 |
+| Log Loss | 0.1438 |
+| Brier Score | 0.0340 |
+| Lift @ Top 10% | **3.20×** |
 
-**Interpretation:** Both models achieve solid ranking performance given the difficulty of the problem (sparse positive labels, high user and brand diversity). The top-decile lift figures — 3× for CTR and 2.5× for CVR — indicate the models meaningfully concentrate high-value impressions at the top of the ranked list, directly actionable for ad serving.
+**Interpretation:** Both models achieve solid ranking performance given the difficulty of the problem (sparse positive labels, high user and brand diversity). A notable result is the CVR model's top-decile lift of 3.2× — exceeding the CTR model — indicating the model is especially effective at identifying which clicks are likely to convert, directly actionable for revenue-weighted ad serving.
 
 ### Top Feature Drivers
 
